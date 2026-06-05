@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amigo Forno — Authentic Italian Pizza & Pasta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Lato', sans-serif; background-color: #F5EFE0; color: #1a1a1a; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+
+    /* Nav */
+    #navbar { transition: background 0.4s ease, box-shadow 0.4s ease; }
+    #navbar.scrolled { background: #1B3A2D !important; box-shadow: 0 2px 24px rgba(0,0,0,0.35); }
+
+    /* Hero overlay */
+    .hero-overlay {
+      background: linear-gradient(to bottom,
+        rgba(0,0,0,0.55) 0%,
+        rgba(0,0,0,0.25) 45%,
+        rgba(0,0,0,0.65) 100%);
+    }
+
+    /* Scroll fade-up */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* Gold divider line */
+    .gold-line::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 2px;
+      background: #C9973A;
+      margin: 14px auto 0;
+    }
+
+    /* Menu tabs */
+    .tab-btn { transition: background 0.25s ease, color 0.25s ease; }
+    .tab-btn.active { background: #1B3A2D; color: #F5EFE0; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Menu cards */
+    .menu-card { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+    .menu-card:hover { transform: translateY(-7px); box-shadow: 0 22px 44px rgba(0,0,0,0.13); }
+    .menu-card .card-img { transition: transform 0.55s ease; }
+    .menu-card:hover .card-img { transform: scale(1.08); }
+
+    /* Bulk reward cards */
+    .reward-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .reward-card:hover { transform: translateY(-5px); box-shadow: 0 16px 32px rgba(0,0,0,0.25); }
+
+    /* Mobile menu */
+    #mobile-menu {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.4s ease;
+    }
+    #mobile-menu.open { max-height: 420px; opacity: 1; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #F5EFE0; }
+    ::-webkit-scrollbar-thumb { background: #1B3A2D; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-transparent px-5 py-4">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+
+    <!-- Logo text -->
+    <a href="#home" class="font-playfair text-white text-xl font-bold tracking-wide select-none">
+      AMIGO <span class="text-[#C9973A]">FORNO</span>
+    </a>
+
+    <!-- Desktop links -->
+    <div class="hidden md:flex items-center gap-7">
+      <a href="#home"  class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase font-light">Home</a>
+      <a href="#story" class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase font-light">About</a>
+      <a href="#menu"  class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase font-light">Menu</a>
+      <a href="#order" class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase font-light">How to Order</a>
+      <a href="#bulk"  class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase font-light">Bulk Order</a>
+      <a href="#contact" class="bg-[#C9973A] hover:bg-[#b8862f] text-white px-6 py-2.5 text-xs tracking-[0.2em] uppercase font-light transition">
+        Order Now
+      </a>
+    </div>
+
+    <!-- Hamburger -->
+    <button class="md:hidden text-white focus:outline-none" onclick="toggleMenu()">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path id="ham-lines" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile dropdown -->
+  <div id="mobile-menu" class="md:hidden bg-[#1B3A2D]">
+    <div class="flex flex-col px-6 py-5 gap-5">
+      <a href="#home"    onclick="toggleMenu()" class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase">Home</a>
+      <a href="#story"   onclick="toggleMenu()" class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase">About</a>
+      <a href="#menu"    onclick="toggleMenu()" class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase">Menu</a>
+      <a href="#order"   onclick="toggleMenu()" class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase">How to Order</a>
+      <a href="#bulk"    onclick="toggleMenu()" class="text-white/85 hover:text-[#C9973A] transition text-xs tracking-[0.2em] uppercase">Bulk Order</a>
+      <a href="#contact" onclick="toggleMenu()" class="text-[#C9973A] font-bold text-xs tracking-[0.2em] uppercase">Order Now →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section id="home" class="relative flex items-center justify-center overflow-hidden" style="min-height:100vh;">
+  <img
+    src="imgi_1_c881bd5bc0975ad41fef4479373de3ed.jpg"
+    alt="Amigo Forno"
+    class="absolute inset-0 w-full h-full object-cover object-center"
+  >
+  <div class="hero-overlay absolute inset-0"></div>
+
+  <div class="relative z-10 text-center text-white px-6 max-w-3xl mx-auto">
+    <p class="text-[#C9973A] tracking-[0.45em] text-xs uppercase mb-5 fade-up">
+      Authentic Italian Pizza &amp; Pasta
+    </p>
+    <h1 class="font-playfair text-5xl md:text-7xl font-bold leading-tight mb-6 fade-up" style="transition-delay:.1s">
+      Italy, Brought<br><em>Closer to Home.</em>
+    </h1>
+    <p class="text-white/75 text-lg md:text-xl font-light mb-10 fade-up" style="transition-delay:.2s">
+      Handcrafted with passion. Baked fresh. Delivered to you.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center fade-up" style="transition-delay:.3s">
+      <a href="#menu"
+        class="bg-[#C9973A] hover:bg-[#b8862f] text-white px-10 py-4 text-xs tracking-[0.25em] uppercase transition">
+        View Menu
+      </a>
+      <a href="#order"
+        class="border border-white/55 hover:border-[#C9973A] hover:text-[#C9973A] text-white px-10 py-4 text-xs tracking-[0.25em] uppercase transition">
+        How to Order
+      </a>
+    </div>
+  </div>
+
+  <!-- Scroll cue -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 animate-bounce">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ TRUST STRIP ═══════════════════════════════ -->
+<section class="bg-[#1B3A2D] py-5 px-6">
+  <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-12 text-center">
+    <div class="flex items-center gap-3 text-white/85">
+      <span class="text-[#C9973A]">✦</span>
+      <span class="text-xs tracking-[0.22em] uppercase font-light">Authentic Flavors</span>
+    </div>
+    <div class="hidden sm:block w-px h-5 bg-white/20"></div>
+    <div class="flex items-center gap-3 text-white/85">
+      <span class="text-[#C9973A]">✦</span>
+      <span class="text-xs tracking-[0.22em] uppercase font-light">Premium Ingredients</span>
+    </div>
+    <div class="hidden sm:block w-px h-5 bg-white/20"></div>
+    <div class="flex items-center gap-3 text-white/85">
+      <span class="text-[#C9973A]">✦</span>
+      <span class="text-xs tracking-[0.22em] uppercase font-light">Restaurant-Quality Comfort</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ WELCOME ═══════════════════════════════ -->
+<section class="py-20 px-6 bg-[#F5EFE0]">
+  <div class="max-w-2xl mx-auto text-center fade-up">
+    <p class="text-[#C9973A] tracking-[0.35em] text-xs uppercase mb-4">Welcome</p>
+    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-[#1B3A2D] gold-line">
+      Welcome to Amigo Forno
+    </h2>
+    <p class="text-gray-600 leading-relaxed mt-10 text-base md:text-lg">
+      An Italian kitchen dedicated to handcrafted pizza and pasta inspired by authentic
+      traditions and refined through years of craftsmanship. Every pizza is prepared with
+      passion, baked fresh, and created to deliver a true Italian dining experience — at home.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ OUR STORY ═══════════════════════════════ -->
+<section id="story" class="py-20 px-6 bg-white">
+  <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+
+    <div class="fade-up">
+      <div class="overflow-hidden shadow-xl">
+        <img
+          src="imgi_1_582ccc71fdffc58cedbc518348d1f006.jpg"
+          alt="Chef — Amigo Forno"
+          class="card-img w-full h-[520px] object-cover object-top"
+        >
+      </div>
+    </div>
+
+    <div class="fade-up" style="transition-delay:.15s">
+      <p class="text-[#C9973A] tracking-[0.35em] text-xs uppercase mb-4">Our Story</p>
+      <h2 class="font-playfair text-4xl md:text-5xl font-bold text-[#1B3A2D] leading-tight mb-6">
+        14 Years of<br><em>Italian Craft.</em>
+      </h2>
+      <div class="w-10 h-0.5 bg-[#C9973A] mb-8"></div>
+      <p class="text-gray-600 leading-relaxed mb-5">
+        Amigo Forno began with a simple mission: to give Filipinos access to real Italian
+        flavors — without leaving home.
+      </p>
+      <p class="text-gray-600 leading-relaxed mb-5">
+        Built on over 14 years of culinary experience, our kitchen blends traditional Italian
+        techniques with flavors loved by Filipino families.
+      </p>
+      <p class="text-gray-600 leading-relaxed">
+        We are more than an online restaurant. We are an Italian food experience designed
+        for modern living.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ MENU ═══════════════════════════════ -->
+<section id="menu" class="py-20 px-6 bg-[#F5EFE0]">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Heading -->
+    <div class="text-center mb-12 fade-up">
+      <p class="text-[#C9973A] tracking-[0.35em] text-xs uppercase mb-4">What We Offer</p>
+      <h2 class="font-playfair text-4xl md:text-5xl font-bold text-[#1B3A2D] gold-line">Our Menu</h2>
+    </div>
+
+    <!-- Tab Buttons -->
+    <div class="flex flex-wrap justify-center gap-3 mb-12 fade-up">
+      <button onclick="switchTab('classic')"  id="tab-classic"  class="tab-btn active border border-[#1B3A2D] text-[#1B3A2D] px-6 py-2.5 text-xs tracking-[0.18em] uppercase font-light">Classic Pizzas</button>
+      <button onclick="switchTab('premium')"  id="tab-premium"  class="tab-btn        border border-[#1B3A2D] text-[#1B3A2D] px-6 py-2.5 text-xs tracking-[0.18em] uppercase font-light">Premium Pizzas</button>
+      <button onclick="switchTab('pasta')"    id="tab-pasta"    class="tab-btn        border border-[#1B3A2D] text-[#1B3A2D] px-6 py-2.5 text-xs tracking-[0.18em] uppercase font-light">Pasta</button>
+      <button onclick="switchTab('dessert')"  id="tab-dessert"  class="tab-btn        border border-[#1B3A2D] text-[#1B3A2D] px-6 py-2.5 text-xs tracking-[0.18em] uppercase font-light">Dessert &amp; Wines</button>
+    </div>
+
+    <!-- ── CLASSIC PIZZAS ── -->
+    <div id="content-classic" class="tab-content active">
+      <p class="text-center text-gray-500 text-sm italic mb-10 fade-up">Our first signature collection — classic Italian flavors crafted with heart and tradition.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up">
+          <div class="overflow-hidden h-56"><img src="imgi_5_c789486c7aefd299516a5831a8e08464.jpg" alt="Pizza Margherita" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Pizza Margherita</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 399</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">San Marzano tomato sauce, fresh mozzarella, and basil. The timeless Italian classic.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.08s">
+          <div class="overflow-hidden h-56"><img src="imgi_6_db49562d1661c399a49f6444669bb03e.jpg" alt="Pizza Diavola" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Pizza Diavola</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 449</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Bold and fiery — Italian salami with a hint of spice, melted mozzarella and rich tomato sauce.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.16s">
+          <div class="overflow-hidden h-56"><img src="imgi_7_a4f476ea3dc01dafb3d10175c3268380.jpg" alt="Pizza Bolognese" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Pizza Bolognese</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 449</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Rich tomato base with savory Bolognese, mozzarella, and perfectly balanced seasoning.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.24s">
+          <div class="overflow-hidden h-56"><img src="imgi_3_d484380fca010e2a44d7f48629d1f041.jpg" alt="Pizza Al Pesto" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Pizza Al Pesto</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 449</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Fresh basil pesto layered with mozzarella on our signature crust. Fragrant, herbaceous, elegant.
+              <span class="block mt-1 text-xs text-[#1B3A2D] font-semibold">+ Add mushrooms Php 20</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.32s">
+          <div class="overflow-hidden h-56"><img src="imgi_8_42a179742d17eeab58bb5339cf6360e0.png" alt="Margherita Al Pesto" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Margherita Al Pesto</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 449</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">A refined twist — tomato sauce, mozzarella, fresh basil, and vibrant pesto. Fresh meets classic.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.4s">
+          <div class="overflow-hidden h-56"><img src="imgi_9_b0ab7f0f8ef039ffe30446d8c6b6f065.png" alt="Doppio Gusto" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Doppio Gusto</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">from Php 549</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Half &amp; Half pizza — any two flavors in one pie.
+              <span class="block mt-1.5 text-xs text-gray-400">2 Classic: 549 &nbsp;·&nbsp; Classic+Premium: 599 &nbsp;·&nbsp; 2 Premium: 649</span>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── PREMIUM PIZZAS ── -->
+    <div id="content-premium" class="tab-content">
+      <p class="text-center text-gray-500 text-sm italic mb-10">Elevated ingredients. Authentic Italian taste. Always a must try.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up">
+          <div class="overflow-hidden h-56"><img src="imgi_10_35e2680319d2010c9ad53df7982c44ef.png" alt="Quattro Formaggi" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Quattro Formaggi</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 549</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Four premium cheeses melted together — Mozzarella, Gorgonzola, Parmigiano Reggiano, and Brie.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.08s">
+          <div class="overflow-hidden h-56"><img src="imgi_11_266e1b6d243e90ffb508bb6180f052d9.png" alt="Prosciutto Cotto Al Forno" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Prosciutto Cotto Al Forno</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 549</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Authentic Italian baked ham paired with mozzarella on a handcrafted crust. Classic and elegant.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up relative" style="transition-delay:.16s">
+          <div class="absolute top-3 right-3 z-10 bg-[#8B1A1A] text-white text-xs px-2.5 py-1 tracking-widest uppercase">New</div>
+          <div class="overflow-hidden h-56"><img src="imgi_5_1cc972d4d0b20d9492113277549485c4.jpg" alt="Mortadella Bianca & Pistacchio" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Mortadella Bianca &amp; Pistacchio</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 599</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">White pizza with mozzarella, brie, premium mortadella, and crushed pistachios. Savory, nutty, beautifully balanced.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.24s">
+          <div class="overflow-hidden h-56"><img src="imgi_4_5014e95c56aa83e4646b92cba1143939.jpg" alt="Funghi Salami" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Funghi Salami</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 549</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Italian salami combined with mushrooms and mozzarella for a bold yet comforting flavor.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.32s">
+          <div class="overflow-hidden h-56"><img src="imgi_9_b0ab7f0f8ef039ffe30446d8c6b6f065.png" alt="Quattro Stagioni" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Quattro Stagioni</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 649</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Four seasons in one pizza — artichokes, tomatoes &amp; basil, mushrooms, ham &amp; olives. Perfect for sharing.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── PASTA ── -->
+    <div id="content-pasta" class="tab-content">
+      <p class="text-center text-gray-500 text-sm italic mb-10">Traditional Italian comfort dishes, freshly prepared per order.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up">
+          <div class="overflow-hidden h-56"><img src="imgi_23_default.png" alt="Aglio e Olio" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Aglio e Olio</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 249</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Pasta tossed in garlic-infused olive oil with chili flakes and fresh parsley. Simple. Perfect.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.08s">
+          <div class="overflow-hidden h-56"><img src="imgi_22_default.png" alt="Bolognese" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Bolognese</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 249</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Italy's beloved meat sauce — rich tomato base with savory ground beef, perfectly seasoned.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.16s">
+          <div class="overflow-hidden h-56"><img src="imgi_21_default.png" alt="Al Pesto" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Al Pesto</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 329</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Vibrant basil pesto tossed with perfectly cooked pasta and a hint of Parmesan.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.24s">
+          <div class="overflow-hidden h-56"><img src="imgi_20_default.png" alt="Carbonara" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Carbonara</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 349</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Creamy egg-based sauce with guanciale and Pecorino Romano — the authentic Roman classic.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.32s">
+          <div class="overflow-hidden h-56"><img src="imgi_24_default.png" alt="Pasta Alle Vongole" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Pasta Alle Vongole</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Php 349</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Al dente pasta with tender clams in a garlic-infused light sauce. Italy's coastal classic.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.4s">
+          <div class="overflow-hidden h-56"><img src="imgi_25_default.png" alt="Focaccia" class="card-img w-full h-full object-cover"></div>
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-playfair text-lg font-bold text-[#1B3A2D]">Focaccia</h3>
+              <span class="text-[#C9973A] font-bold text-sm ml-3 whitespace-nowrap">Add Php 99</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Handmade focaccia drizzled with olive oil and fresh rosemary. The perfect companion to any dish.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── DESSERT & WINES ── -->
+    <div id="content-dessert" class="tab-content">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up">
+          <div class="overflow-hidden h-64"><img src="imgi_4_a7bbd6c384083411784952137c241f75.jpg" alt="Tiramisu" class="card-img w-full h-full object-cover"></div>
+          <div class="p-6">
+            <p class="text-[#C9973A] tracking-widest text-xs uppercase mb-2">Sweet Ending</p>
+            <div class="flex justify-between items-start mb-3">
+              <h3 class="font-playfair text-2xl font-bold text-[#1B3A2D]">Tiramisu</h3>
+              <span class="text-[#C9973A] font-bold ml-3 whitespace-nowrap">Php 149</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Classic Italian dessert made with delicate ladyfingers soaked in rich coffee, layered with smooth mascarpone cream, finished with premium cocoa powder. Creamy, indulgent, perfectly balanced.</p>
+          </div>
+        </div>
+
+        <div class="menu-card bg-white shadow-md overflow-hidden fade-up" style="transition-delay:.12s">
+          <div class="overflow-hidden h-64"><img src="imgi_6_dfab1f8a023267c1e37388fac5126336.jpg" alt="Italian Wine Collection" class="card-img w-full h-full object-cover"></div>
+          <div class="p-6">
+            <p class="text-[#C9973A] tracking-widest text-xs uppercase mb-2">Imported from Italy</p>
+            <div class="flex justify-between items-start mb-3">
+              <h3 class="font-playfair text-2xl font-bold text-[#1B3A2D]">Italian Wine Collection</h3>
+              <span class="text-[#C9973A] font-bold ml-3 whitespace-nowrap">Php 499</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed">Directly sourced from Italy — Nero D'Avola Sicilia &amp; Montepulciano D'Abruzzo. Bottles you rarely see on typical supermarket shelves. Because the Italian experience goes beyond food.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ HOW TO ORDER ═══════════════════════════════ -->
+<section id="order" class="py-20 px-6 bg-white">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16 fade-up">
+      <p class="text-[#C9973A] tracking-[0.35em] text-xs uppercase mb-4">Simple &amp; Easy</p>
+      <h2 class="font-playfair text-4xl md:text-5xl font-bold text-[#1B3A2D] gold-line">How to Order</h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div class="text-center fade-up">
+        <div class="w-16 h-16 rounded-full bg-[#1B3A2D] flex items-center justify-center mx-auto mb-5">
+          <span class="font-playfair text-2xl font-bold text-white">1</span>
+        </div>
+        <h3 class="font-playfair text-lg font-bold text-[#1B3A2D] mb-2">Choose Your Favorites</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Browse our pizza and pasta menu above.</p>
+      </div>
+      <div class="text-center fade-up" style="transition-delay:.1s">
+        <div class="w-16 h-16 rounded-full bg-[#1B3A2D] flex items-center justify-center mx-auto mb-5">
+          <span class="font-playfair text-2xl font-bold text-white">2</span>
+        </div>
+        <h3 class="font-playfair text-lg font-bold text-[#1B3A2D] mb-2">Place Your Order</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Send your order via <strong>Facebook Messenger</strong> or <strong>Instagram DM</strong>.</p>
+      </div>
+      <div class="text-center fade-up" style="transition-delay:.2s">
+        <div class="w-16 h-16 rounded-full bg-[#1B3A2D] flex items-center justify-center mx-auto mb-5">
+          <span class="font-playfair text-2xl font-bold text-white">3</span>
+        </div>
+        <h3 class="font-playfair text-lg font-bold text-[#1B3A2D] mb-2">Confirmation</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">We confirm your order details, delivery schedule, and payment method.</p>
+      </div>
+      <div class="text-center fade-up" style="transition-delay:.3s">
+        <div class="w-16 h-16 rounded-full bg-[#1B3A2D] flex items-center justify-center mx-auto mb-5">
+          <span class="font-playfair text-2xl font-bold text-white">4</span>
+        </div>
+        <h3 class="font-playfair text-lg font-bold text-[#1B3A2D] mb-2">Delivery or Pickup</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Choose delivery to your door or pickup at your convenience.</p>
+      </div>
+    </div>
+
+    <!-- Payment row -->
+    <div class="mt-14 flex flex-col md:flex-row items-center justify-center gap-5 fade-up">
+      <div class="bg-[#F5EFE0] px-8 py-5 text-center">
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-2">Payment Options</p>
+        <p class="text-[#1B3A2D] font-bold text-sm">GCash &nbsp;·&nbsp; Bank Transfer</p>
+      </div>
+      <a href="#" class="bg-[#1B3A2D] hover:bg-[#2a5a43] text-white px-10 py-4 text-xs tracking-[0.2em] uppercase transition font-light">
+        Message Us to Order
+      </a>
+      <div class="bg-[#F5EFE0] px-8 py-5 text-center">
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-2">Call Us</p>
+        <p class="text-[#1B3A2D] font-bold text-sm">0960 826 4694</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ BULK ORDER ═══════════════════════════════ -->
+<section id="bulk" class="py-20 px-6 bg-[#1B3A2D]">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-12 fade-up">
+      <p class="text-[#C9973A] tracking-[0.35em] text-xs uppercase mb-4">For Every Gathering</p>
+      <h2 class="font-playfair text-4xl md:text-5xl font-bold text-white gold-line">Bulk Order Rewards</h2>
+      <p class="text-white/55 mt-8 text-sm tracking-wide">A new standard for every celebration — big or small.</p>
+    </div>
+
+    <!-- Occasions -->
+    <div class="flex flex-wrap justify-center gap-8 mb-14 fade-up">
+      <div class="text-center"><div class="text-3xl mb-2">👨‍👩‍👧‍👦</div><p class="text-white/60 text-xs tracking-widest uppercase">Family Gatherings</p></div>
+      <div class="text-center"><div class="text-3xl mb-2">💼</div><p class="text-white/60 text-xs tracking-widest uppercase">Office Celebrations</p></div>
+      <div class="text-center"><div class="text-3xl mb-2">🎂</div><p class="text-white/60 text-xs tracking-widest uppercase">Birthdays &amp; Events</p></div>
+      <div class="text-center"><div class="text-3xl mb-2">✈️</div><p class="text-white/60 text-xs tracking-widest uppercase">Surprise Treats from Abroad</p></div>
+      <div class="text-center"><div class="text-3xl mb-2">🍷</div><p class="text-white/60 text-xs tracking-widest uppercase">Intimate Italian Nights</p></div>
+    </div>
+
+    <!-- Reward cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
+      <div class="reward-card border border-white/20 bg-white/8 p-8 text-center fade-up">
+        <p class="text-white/50 text-xs tracking-widest uppercase mb-2">Order</p>
+        <p class="font-playfair text-5xl font-bold text-white mb-1">3</p>
+        <p class="text-white/70 text-xs tracking-widest uppercase mb-6">Pizzas</p>
+        <div class="w-8 h-px bg-[#C9973A] mx-auto mb-6"></div>
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-1">Free</p>
+        <p class="font-playfair text-xl font-bold text-white">Tiramisu</p>
+      </div>
+      <div class="reward-card border border-[#C9973A]/50 bg-[#C9973A]/15 p-8 text-center fade-up" style="transition-delay:.1s">
+        <p class="text-white/50 text-xs tracking-widest uppercase mb-2">Order</p>
+        <p class="font-playfair text-5xl font-bold text-white mb-1">5</p>
+        <p class="text-white/70 text-xs tracking-widest uppercase mb-6">Pizzas</p>
+        <div class="w-8 h-px bg-[#C9973A] mx-auto mb-6"></div>
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-1">Free</p>
+        <p class="font-playfair text-xl font-bold text-white">10" Pizza</p>
+      </div>
+      <div class="reward-card border border-white/20 bg-white/8 p-8 text-center fade-up" style="transition-delay:.2s">
+        <p class="text-white/50 text-xs tracking-widest uppercase mb-2">Order</p>
+        <p class="font-playfair text-5xl font-bold text-white mb-1">10</p>
+        <p class="text-white/70 text-xs tracking-widest uppercase mb-6">Pizzas</p>
+        <div class="w-8 h-px bg-[#C9973A] mx-auto mb-6"></div>
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-1">Free</p>
+        <p class="font-playfair text-xl font-bold text-white">12" Pizza or Italian Wine</p>
+      </div>
+    </div>
+
+    <div class="text-center fade-up">
+      <a href="#" class="bg-[#C9973A] hover:bg-[#b8862f] text-white px-10 py-4 text-xs tracking-[0.22em] uppercase transition inline-block font-light">
+        Inquire for Bulk Orders
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ TESTIMONIALS ═══════════════════════════════ -->
+<section class="py-20 px-6 bg-[#F5EFE0]">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-14 fade-up">
+      <p class="text-[#C9973A] tracking-[0.35em] text-xs uppercase mb-4">What People Say</p>
+      <h2 class="font-playfair text-4xl md:text-5xl font-bold text-[#1B3A2D] gold-line">Love for Amigo Forno</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-white p-8 shadow-md fade-up">
+        <p class="font-playfair text-[#C9973A] text-5xl leading-none mb-4">"</p>
+        <p class="text-gray-600 text-sm leading-relaxed italic mb-6">Masarap po yung Pizza at Bolognese. Lasang lasa ang freshness ng tomatoes.</p>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-px bg-[#C9973A]"></div>
+          <p class="text-[#1B3A2D] font-bold text-xs tracking-widest uppercase">Maica</p>
+        </div>
+      </div>
+      <div class="bg-white p-8 shadow-md fade-up" style="transition-delay:.1s">
+        <p class="font-playfair text-[#C9973A] text-5xl leading-none mb-4">"</p>
+        <p class="text-gray-600 text-sm leading-relaxed italic mb-6">Ma'am ang sarap! Hindi nakakahiya ialok sa bisita. Sa uulitin. :)</p>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-px bg-[#C9973A]"></div>
+          <p class="text-[#1B3A2D] font-bold text-xs tracking-widest uppercase">Michelle</p>
+        </div>
+      </div>
+      <div class="bg-white p-8 shadow-md fade-up" style="transition-delay:.2s">
+        <p class="font-playfair text-[#C9973A] text-5xl leading-none mb-4">"</p>
+        <p class="text-gray-600 text-sm leading-relaxed italic mb-6">Yung pizza muntik na ko maubusan. Italian na Italian yung lasa.</p>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-px bg-[#C9973A]"></div>
+          <p class="text-[#1B3A2D] font-bold text-xs tracking-widest uppercase">Lady</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ EXPERIENCE QUOTE ═══════════════════════════════ -->
+<section class="py-24 px-6 bg-[#1B3A2D]">
+  <div class="max-w-3xl mx-auto text-center fade-up">
+    <p class="font-playfair text-[#C9973A] text-7xl leading-none mb-6">"</p>
+    <p class="font-playfair text-2xl md:text-3xl text-white italic leading-relaxed mb-6">
+      At Amigo Forno, pizza is not just food — it is connection. Whether it's a quiet dinner,
+      celebration, or spontaneous craving, we deliver an experience inspired by Italian hospitality.
+    </p>
+    <p class="text-white/45 text-xs tracking-[0.35em] uppercase">Because every table deserves something special.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+<footer id="contact" class="bg-[#0e0e0e] py-16 px-6">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+
+      <div>
+        <h3 class="font-playfair text-2xl font-bold text-white mb-3">
+          AMIGO <span class="text-[#C9973A]">FORNO</span>
+        </h3>
+        <p class="text-white/40 text-sm leading-relaxed">
+          Authentic Italian Pizza &amp; Pasta.<br>
+          Crafted in the Forno. Shared with Amigo.
+        </p>
+      </div>
+
+      <div>
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-5">Contact Us</p>
+        <p class="text-white/65 text-sm mb-2">📞 &nbsp;0960 826 4694</p>
+        <p class="text-white/65 text-sm mb-2">💬 &nbsp;Facebook Messenger</p>
+        <p class="text-white/65 text-sm">📸 &nbsp;Instagram DM</p>
+      </div>
+
+      <div>
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-5">Follow the Experience</p>
+        <div class="flex gap-5 mb-6">
+          <a href="#" class="text-white/55 hover:text-[#C9973A] transition text-xs tracking-widest uppercase">Facebook</a>
+          <a href="#" class="text-white/55 hover:text-[#C9973A] transition text-xs tracking-widest uppercase">Instagram</a>
+          <a href="#" class="text-white/55 hover:text-[#C9973A] transition text-xs tracking-widest uppercase">TikTok</a>
+        </div>
+        <p class="text-[#C9973A] text-xs tracking-widest uppercase mb-2">Payment</p>
+        <p class="text-white/55 text-sm">GCash &nbsp;·&nbsp; Bank Transfer</p>
+      </div>
+
+    </div>
+
+    <div class="border-t border-white/10 pt-8 text-center">
+      <p class="font-playfair text-white/25 text-sm italic">
+        "Crafted in the Forno. Shared with Amigo." &nbsp;♥
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
+<script>
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 70);
+  });
+
+  // Mobile menu
+  function toggleMenu() {
+    document.getElementById('mobile-menu').classList.toggle('open');
+  }
+  // Close mobile menu on outside click
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('mobile-menu');
+    const nav  = document.getElementById('navbar');
+    if (!nav.contains(e.target)) menu.classList.remove('open');
+  });
+
+  // Menu tabs
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('content-' + tab).classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    // Re-trigger fade animations for newly shown cards
+    document.querySelectorAll('#content-' + tab + ' .fade-up').forEach(el => {
+      el.classList.remove('visible');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('visible')));
+    });
+  }
+
+  // Intersection Observer — fade-up on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
